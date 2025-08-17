@@ -1,32 +1,36 @@
 import socket
 
-hostname = socket.gethostname()
-host = socket.gethostbyname(hostname)
-server_port = 5050
-server_socket_address = (host, server_port)
+client_hostname = socket.gethostname()
+client_host_ip_address = socket.gethostbyname(client_hostname)
+
+server_port_address = 5050
+server_socket_address = (client_host_ip_address, server_port_address)
+
 enc_format = 'utf-8'
 buffer_len = 16
-disconnect_flag = 'End'
+disconnect_flag = 'Disconnect'
 
-client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-client.connect(server_socket_address)
+client_socket.connect(server_socket_address)
 
-def send_msg(msg):
-    msg = msg.encode(enc_format)
-    msg_len = str(len(msg)).encode(enc_format)
-    msg_len += b" "*(buffer_len - len(msg_len)) #padding with spaces
+def send_message_from_client(message):
+
+    message = message.encode(enc_format)
+
+    message_len = str(len(message)).encode(enc_format)
+    message_len += b" "*(buffer_len - len(message_len)) #padding with spaces
     
-    client.send(msg_len)
-    client.send(msg)
+    client_socket.send(message_len)
+    client_socket.send(message)
     
-    response_msg = client.recv(2048).decode(enc_format)
-    print("Server response msg: ", response_msg)
+    response_message = client_socket.recv(2048).decode(enc_format)
+    print("Server response message: ", response_message)
 
 while True:
-    prompt = input('enter input: ')
+    prompt = input('enter a string: ')
     if prompt == disconnect_flag:
-        send_msg(disconnect_flag)
+        send_message_from_client(disconnect_flag)
         break
     else:
-        send_msg(prompt)
+        send_message_from_client(prompt)

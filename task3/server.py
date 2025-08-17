@@ -1,26 +1,27 @@
 import socket
 import threading
 
-hostname = socket.gethostname()
-host = socket.gethostbyname(hostname)
-port = 5050
-server_socket_address = (host, port)
+server_hostname = socket.gethostname()
+server_host_ip_address = socket.gethostbyname(server_hostname)
+server_port_address = 5050
+server_socket_address = (server_host_ip_address, server_port_address)
+
 buffer_len = 16
 enc_format = 'utf-8'
-disconnect_flag = 'End'
+disconnect_flag = 'Disconnect'
 
-server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-server.bind(server_socket_address)
+server_socket.bind(server_socket_address)
 
-server.listen()
+server_socket.listen()
 print('The server is listening..')
 
-def count_vowels(msg):
-    vowels = "AEIOUaeiou"
+def find_and_count_vowels(message):
+    all_vowels = "AEIOUaeiou"
     count = 0
-    for i in msg:
-        if i in vowels:
+    for i in message:
+        if i in all_vowels:
             count += 1
     return count
 
@@ -28,21 +29,22 @@ def handle_clients(client, client_socket_address):
     print("Connected to: ", client_socket_address)
     
     while True:
-        msg_len = client.recv(buffer_len)
-        msg_len = msg_len.decode(enc_format)
-        print("Length of the message: ", msg_len)
+        message = client.recv(buffer_len)
+        message = message.decode(enc_format)
         
-        if msg_len:
-            msg_len = int(msg_len)
-            msg = client.recv(msg_len)
-            msg = msg.decode(enc_format)
+        if message:
+            message_len = int(message)
+            print("Length of the message: ", message_len)
+
+            message = client.recv(message_len)
+            message = message.decode(enc_format)
             
-            if msg == disconnect_flag:
+            if message == disconnect_flag:
                 client.send("Goodbye. It was nice to serve you.".encode(enc_format))
                 print("Terminating the connection connection with: ", client_socket_address)
                 break
             else:
-                vowel_count = count_vowels(msg)
+                vowel_count = find_and_count_vowels(message)
                 
                 if vowel_count == 0:
                     client.send("Not enough vowels.".encode(enc_format))
@@ -51,8 +53,11 @@ def handle_clients(client, client_socket_address):
                 else:
                     client.send("Too many vowels".encode(enc_format))
     client.close()
+    return
 
 while True:
-    client, client_socket_address = server.accept()
-    thread = threading.Thread(target=handle_clients, args=(client, client_socket_address))
-    thread.start()
+
+    client_socket, client_socket_address = server_socket.accept()
+
+    thread_instance = threading.Thread(target=handle_clients, args=(client_socket, client_socket_address))
+    thread_instance.start()
