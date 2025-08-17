@@ -3,8 +3,8 @@ import socket
 server_hostname = socket.gethostname()
 server_host_ip_address = socket.gethostbyname(server_hostname)
 
-server_port = 5050
-server_socket_address = (server_host_ip_address, server_port)
+server_port_address = 5050
+server_socket_address = (server_host_ip_address, server_port_address)
 
 buffer_len = 16
 enc_format = 'utf-8'
