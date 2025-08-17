@@ -25,31 +25,31 @@ def find_and_count_vowels(message):
     return count
 
 while True:
-    client, client_socket_address = server_socket.accept()
+    client_socket, client_socket_address = server_socket.accept()
     print("Connected to: ", client_socket_address)
     
     while True:
-        message = client.recv(buffer_len)
+        message = client_socket.recv(buffer_len)
         message = message.decode(enc_format)
         
         if message:
             message_len = int(message)
             print("Length of the message: ", message_len)
 
-            message = client.recv(message_len)
+            message = client_socket.recv(message_len)
             message = message.decode(enc_format)
             
             if message == disconnect_flag:
-                client.send("Goodbye. It was nice to serve you.".encode(enc_format))
+                client_socket.send("Goodbye. It was nice to serve you.".encode(enc_format))
                 print("Terminating the connection connection with: ", client_socket_address)
                 break
             else:
                 vowel_count = find_and_count_vowels(message)
                 
                 if vowel_count == 0:
-                    client.send("Not enough vowels.".encode(enc_format))
+                    client_socket.send("Not enough vowels.".encode(enc_format))
                 elif vowel_count <= 2:
-                    client.send("Enough vowels I guess".encode(enc_format))
+                    client_socket.send("Enough vowels I guess".encode(enc_format))
                 else:
-                    client.send("Too many vowels".encode(enc_format))
-    client.close()
+                    client_socket.send("Too many vowels".encode(enc_format))
+    client_socket.close()

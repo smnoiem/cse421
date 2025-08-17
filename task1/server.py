@@ -23,20 +23,20 @@ while True:
     
     while True:
         message_bytes = client_socket.recv(buffer_len)
-        msg_len = message_bytes.decode(enc_format)
+        message = message_bytes.decode(enc_format)
 
-        print("Length of the message: ", msg_len)
+        print("Length of the message: ", message)
         
-        if msg_len:
-            msg_len = int(msg_len)
-            msg = client_socket.recv(msg_len)
-            msg = msg.decode(enc_format)
+        if message:
+            message_len = int(message)
+            message = client_socket.recv(message_len)
+            message = message.decode(enc_format)
             
-            if msg == "Disconnect":
+            if message == "Disconnect":
                 client_socket.send("Goodbye. It was nice to serve you.".encode(enc_format))
                 print("Terminating the connection connection with: ", client_socket_address)
                 break
             else:
-                print(msg)
+                print(message)
                 client_socket.send("Message received.".encode(enc_format))
     client_socket.close()
