@@ -26,7 +26,9 @@ def find_and_count_vowels(message):
     return count
 
 def handle_clients(client, client_socket_address):
-    print("Connected to: ", client_socket_address)
+    thread_id = threading.current_thread().ident
+
+    print("Connected to: ", client_socket_address, " running in thread: ", thread_id)
     
     while True:
         message = client.recv(buffer_len)
@@ -34,14 +36,14 @@ def handle_clients(client, client_socket_address):
         
         if message:
             message_len = int(message)
-            print("Length of the message: ", message_len)
+            print("Length of the message: ", message_len, " running in thread: ", thread_id)
 
             message = client.recv(message_len)
             message = message.decode(enc_format)
             
             if message == disconnect_flag:
                 client.send("Goodbye. It was nice to serve you.".encode(enc_format))
-                print("Terminating the connection connection with: ", client_socket_address)
+                print("Terminating the connection connection with: ", client_socket_address, " running in thread: ", thread_id)
                 break
             else:
                 vowel_count = find_and_count_vowels(message)
